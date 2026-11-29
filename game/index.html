@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyroot Isles</title>
+<style>
+  :root {
+    --ink: #0b1418;
+    --parchment: #f8eccd;
+    --gold: #ffd36e;
+    --gold-deep: #e2a63c;
+    --moss: #8fd06a;
+    --panel: rgba(9, 20, 24, 0.72);
+    --panel-line: rgba(255, 227, 160, 0.22);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #0b1418;
+    color: var(--parchment);
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  }
+  [hidden] { display: none !important; }
+  #view {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    background: #7fb4d6;
+  }
+  #hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-line);
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(6px);
+  }
+  #top-left {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    width: 224px;
+    padding: 12px 14px 10px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+  }
+  .row.small { margin-top: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: rgba(248, 236, 205, 0.7); }
+  .glyph { color: var(--gold); text-shadow: 0 0 10px rgba(255, 211, 110, 0.8); margin-right: 6px; }
+  #shard-count { color: var(--gold); font-size: 16px; }
+  .bar {
+    height: 5px;
+    margin: 9px 0 2px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  #day-bar {
+    height: 100%;
+    width: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #ffe9a4, #f2b651);
+    transition: width 0.2s linear;
+  }
+  #time-left { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--parchment); }
+  #time-left.low { color: #ff9b7a; }
+  #hint {
+    position: absolute;
+    left: 18px;
+    bottom: 18px;
+    padding: 10px 13px;
+    font-size: 11px;
+    line-height: 1.65;
+    color: rgba(248, 236, 205, 0.72);
+    max-width: 330px;
+  }
+  #crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    opacity: 0.9;
+  }
+  #crosshair::before, #crosshair::after {
+    content: "";
+    position: absolute;
+    background: rgba(255, 250, 232, 0.9);
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.55);
+  }
+  #crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
+  #crosshair::after { left: 0; top: 8px; width: 18px; height: 2px; }
+  #crosshair.aiming::before, #crosshair.aiming::after { background: var(--gold); }
+  #hotbar {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    padding: 7px;
+    background: rgba(8, 17, 21, 0.62);
+    border: 1px solid rgba(255, 227, 160, 0.16);
+    border-radius: 12px;
+    backdrop-filter: blur(6px);
+    pointer-events: auto;
+  }
+  .slot {
+    position: relative;
+    width: 58px;
+    height: 62px;
+    padding: 9px 4px 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+  .slot .chip {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.28);
+  }
+  .slot .label { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(248, 236, 205, 0.75); }
+  .slot .key { position: absolute; top: 3px; left: 5px; font-size: 9px; color: rgba(248, 236, 205, 0.45); }
+  .slot .count { position: absolute; bottom: 3px; right: 6px; font-size: 10px; font-variant-numeric: tabular-nums; color: rgba(248, 236, 205, 0.8); }
+  .slot.selected {
+    transform: translateY(-5px);
+    border-color: rgba(255, 211, 110, 0.85);
+    background: rgba(255, 211, 110, 0.12);
+    box-shadow: 0 0 0 1px rgba(255, 211, 110, 0.35), 0 8px 18px rgba(0, 0, 0, 0.3);
+  }
+  .slot.empty { opacity: 0.45; }
+  #toast {
+    position: absolute;
+    left: 50%;
+    bottom: 104px;
+    transform: translateX(-50%) translateY(8px);
+    max-width: min(520px, 86vw);
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(8, 18, 22, 0.82);
+    border: 1px solid rgba(255, 211, 110, 0.3);
+    color: var(--parchment);
+    font-size: 13px;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #title-screen, #end-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+      radial-gradient(ellipse at 50% 34%, rgba(8, 20, 25, 0.08) 0%, rgba(5, 12, 16, 0.62) 58%, rgba(3, 8, 11, 0.9) 100%);
+  }
+  .title-card, .end-card {
+    width: min(640px, 92vw);
+    text-align: center;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+  }
+  .eyebrow {
+    margin: 0 0 14px;
+    font-size: 11px;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: rgba(255, 226, 160, 0.74);
+  }
+  h1 {
+    margin: 0;
+    font-family: ui-serif, Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    font-size: clamp(3.1rem, 9vw, 6.4rem);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    color: #fbf1d8;
+  }
+  h1 span { display: block; font-style: italic; color: #ffd77f; }
+  .lede {
+    margin: 22px auto 0;
+    max-width: 500px;
+    font-size: clamp(14px, 2vw, 17px);
+    line-height: 1.65;
+    color: rgba(250, 241, 219, 0.84);
+  }
+  .meta {
+    margin: 16px 0 0;
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(250, 241, 219, 0.54);
+  }
+  .tip {
+    margin: 26px auto 0;
+    max-width: 470px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: rgba(250, 241, 219, 0.6);
+  }
+  .primary {
+    margin-top: 26px;
+    padding: 13px 30px;
+    border: 1px solid rgba(255, 235, 183, 0.7);
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffe29a, #eab34b);
+    color: #2a1c09;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .primary:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(0, 0, 0, 0.38); }
+  .primary:active { transform: translateY(0); }
+  #end-screen { background: radial-gradient(ellipse at 50% 40%, rgba(5, 12, 16, 0.42), rgba(3, 8, 11, 0.92) 75%); }
+  .end-card h2 {
+    margin: 0;
+    font-family: ui-serif, Georgia, "Times New Roman", serif;
+    font-weight: 500;
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    color: #fbf1d8;
+  }
+  #end-copy {
+    margin: 16px auto 0;
+    max-width: 460px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: rgba(250, 241, 219, 0.8);
+  }
+  .score {
+    margin: 20px 0 0;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  @media (max-width: 680px) {
+    #hint { display: none; }
+    #top-left { width: 190px; }
+    .slot { width: 46px; height: 56px; }
+    .slot .label { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Skyroot Isles game view"></canvas>
+
+<div id="hud" hidden>
+  <div id="top-left" class="panel">
+    <div class="row"><span><span class="glyph">✦</span>Sun shards</span><span><b id="shard-count">0</b> / <span id="shard-goal">6</span></span></div>
+    <div class="bar"><div id="day-bar"></div></div>
+    <div class="row small"><span>Daylight</span><span id="time-left">5:00</span></div>
+  </div>
+  <div id="hint" class="panel">
+    WASD move · Space jump · Mouse look<br>
+    Left click mine · Right click place · 1–7 or wheel to choose<br>
+    Plant a sunseed on moss, then hold W against the trunk to climb.
+  </div>
+  <div id="crosshair"></div>
+  <div id="hotbar"></div>
+  <div id="toast"></div>
+</div>
+
+<div id="title-screen">
+  <div class="title-card">
+    <p class="eyebrow">make.fun · make-minecraft-01</p>
+    <h1>Skyroot <span>Isles</span></h1>
+    <p class="lede">Six sun shards are scattered across the drifting islands. Gather them before the daylight runs out.</p>
+    <button id="title-play" class="primary">Enter the isles</button>
+    <p class="meta">300 seconds · 6 shards · one sunset</p>
+    <p class="tip">Mine, build, and plant sunseeds in moss. A sunseed grows into a tree you can climb to the high isles.</p>
+  </div>
+</div>
+
+<div id="end-screen" hidden>
+  <div class="end-card">
+    <p class="eyebrow">Skyroot Isles</p>
+    <h2 id="end-title">Sunrise secured</h2>
+    <p id="end-copy"></p>
+    <p id="end-score" class="score"></p>
+    <button id="end-restart" class="primary">Play again · R</button>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
