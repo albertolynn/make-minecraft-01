@@ -66,6 +66,7 @@ export const BLOCKS = {
     short: 'Leaf',
     colors: ['#61c58d', '#2f7354', '#479f73', '#3d8e66', '#41976c', '#3a8862'],
     climbable: true,
+    solid: false,
   }),
   [SUNSHARD]: define({
     id: SUNSHARD,
@@ -87,7 +88,7 @@ export const BLOCKS = {
   }),
 };
 
-export const HOTBAR = [MOSS, LOAM, SLATE, SUNWOOD, SUNLEAF, SUNSHARD, SUNSEED];
+export const HOTBAR = [MOSS, LOAM, SLATE, SUNWOOD, SUNLEAF, SUNSEED];
 
 export const START_INVENTORY = {
   [MOSS]: 24,

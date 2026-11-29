@@ -279,6 +279,7 @@ export class Game {
       this.player.yaw = Math.atan2(3 - 0.5, -(-4 - 6.8));
       this.player.pitch = 0.15;
       this.shards = 2;
+      this.world.shards.slice(0, 2).forEach((shard) => { shard.collected = true; });
       this.skyProgress = null;
       this.refreshHotbar();
       return;

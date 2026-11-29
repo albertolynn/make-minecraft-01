@@ -106,7 +106,7 @@ export class Renderer {
   colorOf(face, fogBucket, lightBucket, horizon, epoch) {
     if (epoch !== this.colorEpoch) {
       this.colorEpoch = epoch;
-      this.colors = new Array(7 * 6 * 4 * 8 * 16);
+      this.colors = new Array(8 * 6 * 4 * 8 * 16);
     }
     const paletteIndex = face.blockId * 6 + face.faceIndex;
     const index = ((paletteIndex * 4 + face.jit) * 8 + fogBucket) * 16 + lightBucket;

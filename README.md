@@ -24,7 +24,7 @@ Leaves sometimes drop a sunseed when broken, so a bad planting is not the end of
 | Mouse | Look (click the view to capture the pointer) |
 | Left click | Mine the highlighted block |
 | Right click | Place the selected block |
-| `1`–`7` / wheel | Choose a hotbar slot |
+| `1`–`6` / wheel | Choose a hotbar slot |
 | `R` | Restart |
 
 Plant a sunseed, wait for the trunk, then hold `W` against it to climb.
