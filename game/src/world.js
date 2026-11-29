@@ -102,7 +102,7 @@ export class World {
       const lx = x - island.ox;
       const ly = y - island.oy;
       const lz = z - island.oz;
-      if (Math.abs(lx) > island.size + 1 || Math.abs(lz) > island.size + 1 || ly > 3 || ly < -7) continue;
+      if (Math.abs(lx) > island.size + 1 || Math.abs(lz) > island.size + 1 || ly > 6 || ly < -7) continue;
       const id = island.cells.get(key(lx, ly, lz));
       if (id !== undefined) return id;
     }
@@ -124,7 +124,7 @@ export class World {
       const lx = x - island.ox;
       const ly = y - island.oy;
       const lz = z - island.oz;
-      if (Math.abs(lx) <= island.size + 1 && Math.abs(lz) <= island.size + 1 && ly <= 3 && ly >= -7) {
+      if (Math.abs(lx) <= island.size + 1 && Math.abs(lz) <= island.size + 1 && ly <= 6 && ly >= -7) {
         const local = key(lx, ly, lz);
         if (id === AIR) island.cells.delete(local);
         else island.cells.set(local, id);
@@ -136,7 +136,7 @@ export class World {
 
   insideIsland(x, y, z) {
     for (const island of this.islands) {
-      if (Math.abs(x - island.ox) <= island.size + 1 && Math.abs(z - island.oz) <= island.size + 1 && y - island.oy <= 3 && y - island.oy >= -7) return true;
+      if (Math.abs(x - island.ox) <= island.size + 1 && Math.abs(z - island.oz) <= island.size + 1 && y - island.oy <= 6 && y - island.oy >= -7) return true;
     }
     return false;
   }
