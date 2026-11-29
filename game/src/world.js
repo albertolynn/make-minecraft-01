@@ -43,6 +43,8 @@ function addFace(out, block, faceIndex, x, y, z, ox, oy, oz, minX, minY, minZ, m
     nz: def.n[2],
     col: [base[0] * jitter, base[1] * jitter, base[2] * jitter],
     jit: Math.min(3, Math.floor((jitter - 0.91) / 0.17 * 4)),
+    blockId: block.id,
+    faceIndex,
     emissive: block.emissive,
   });
 }
